@@ -1,0 +1,28 @@
+name: DevSecOps Container Security Scan
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  trivy-scan:
+    name: Container Image Security Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Build Docker Image
+        run: |
+          docker build -t vuln-app:latest .
+
+      - name: Run Trivy Vulnerability Scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: 'vuln-app:latest'
+          format: 'table'
+          exit-code: '1' # KRİTİK açık bulduğunda pipeline'ı patlat (başarısız say)
+          severity: 'CRITICAL,HIGH'
